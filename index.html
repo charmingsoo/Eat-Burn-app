@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>잇앤번 (Eat & Burn)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#fda4af',    // 소프트 코랄
+                        secondary: '#86efac',  // 세이지 그린
+                        accent: '#c4b5fd',     // 라벤더
+                        bg: '#fff7ed',         // 따뜻한 크림 베이지
+                        text: '#57534e'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .soft-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .cy-frame { border: 4px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body id="app-container" class="bg-orange-50 text-text min-h-screen transition-all duration-500">
+
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col pb-20">
+        
+        <header class="p-6 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-primary">Eat & Burn</h1>
+            <div class="flex gap-2">
+                <button onclick="toggleShop()" class="p-2 rounded-full bg-white/50 backdrop-blur shadow-sm">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-accent"></i>
+                </button>
+                <button onclick="toggleTheme()" class="p-2 rounded-full bg-white/50 backdrop-blur shadow-sm">
+                    <i data-lucide="sun" class="w-5 h-5 text-amber-500"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 px-6">
+            <!-- Home Tab -->
+            <div id="tab-home" class="tab-content active space-y-6">
+                <div id="room-card" class="bg-white/80 rounded-3xl p-6 soft-shadow cy-frame border border-white/50">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 id="level-display" class="font-bold text-lg">나의 작은 공간 (Lv. 1)</h2>
+                                <button onclick="openEditNameModal()" class="text-slate-400 hover:text-primary transition-colors">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden">
+                                <div id="progress-bar" class="w-0 h-full bg-primary transition-all duration-500"></div>
+                            </div>
+                            <p id="progress-text" class="text-[10px] text-slate-400 mt-1">다음 레벨까지 3일 필요</p>
+                        </div>
+                        <button onclick="showGuiltModal()" class="text-primary hover:bg-primary/10 p-2 rounded-full transition-colors">
+                            <i data-lucide="heart" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-center items-center py-4">
+                        <div class="relative">
+                            <img id="avatar-img" src="https://placehold.co/200x200/fda4af/white?text=내+프로필" class="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover" alt="User Profile">
+                            <button onclick="generateAIFace()" class="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-md text-primary">
+                                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button onclick="logWorkout()" class="w-full bg-secondary hover:bg-green-400 text-white font-bold py-3 rounded-2xl shadow-lg shadow-green-100 transition-all">
+                            오늘 운동 완료! ✅
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Tab -->
+            <div id="tab-analysis" class="tab-content space-y-6">
+                <div class="bg-white rounded-3xl p-6 soft-shadow">
+                    <div id="scan-view">
+                        <div class="w-full h-48 bg-orange-100 rounded-2xl flex items-center justify-center mb-4">
+                            <i data-lucide="camera" class="w-12 h-12 text-primary/50 animate-bounce"></i>
+                        </div>
+                        <p class="text-center text-primary font-medium">영양 분석 중...</p>
+                    </div>
+                    <div id="result-view" class="hidden">
+                        <h2 class="text-xl font-bold mb-2">분석 완료! 🍽️</h2>
+                        <p class="text-lg mb-4 text-text">김치볶음밥 <span class="text-primary font-bold">550kcal</span></p>
+                        <div class="bg-secondary/10 border-2 border-secondary p-4 rounded-2xl">
+                            <p class="text-green-700 font-bold mb-2">🔥 추천 운동</p>
+                            <p class="text-sm text-green-800">이 칼로리를 태우려면 <strong>스쿼트 40분</strong>이 필요해요!</p>
+                            <button onclick="completeWorkout()" class="mt-4 w-full bg-secondary text-white font-bold py-2 rounded-xl">운동 시작하기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Community Tab -->
+            <div id="tab-social" class="tab-content space-y-6">
+                <h2 class="text-xl font-bold text-text">커뮤니티</h2>
+                <div id="social-content" class="space-y-4">
+                    <div id="lock-screen" class="bg-white p-10 rounded-3xl soft-shadow text-center">
+                        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="lock" class="w-8 h-8 text-slate-400"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-text">Lv. 10 달성 필요</h3>
+                        <p class="text-sm text-slate-400 mt-2">다른 사람의 프로필을 방문하려면<br>더 많은 운동이 필요해요!</p>
+                    </div>
+                    
+                    <div id="unlock-screen" class="hidden space-y-4">
+                        <div onclick="openUserProfile('김철수', 'Lv. 15')" class="bg-white p-4 rounded-2xl soft-shadow flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-accent/20 rounded-full"></div>
+                                <span class="font-bold">김철수 (Lv. 15)</span>
+                            </div>
+                            <i data-lucide="chevron-right" class="text-slate-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-orange-100 p-4 flex justify-around z-40">
+            <button onclick="switchTab('tab-home')" class="p-2 text-primary"><i data-lucide="home"></i></button>
+            <button onclick="switchTab('tab-analysis')" class="p-2 text-slate-400"><i data-lucide="search"></i></button>
+            <button onclick="switchTab('tab-social')" class="p-2 text-slate-400"><i data-lucide="users"></i></button>
+        </nav>
+    </div>
+
+    <!-- Modals -->
+    <div id="guilt-modal" class="fixed inset-0 bg-black/20 hidden items-center justify-center p-6 z-50 backdrop-blur-sm">
+        <div class="bg-white p-8 rounded-3xl max-w-sm text-center shadow-2xl">
+            <div class="text-4xl mb-4">🌿</div>
+            <h3 class="text-lg font-bold mb-2">오늘은 쉬어가도 괜찮아요</h3>
+            <button onclick="hideGuiltModal()" class="w-full bg-primary text-white py-3 rounded-xl font-bold">네, 알겠어요!</button>
+        </div>
+    </div>
+
+    <div id="user-detail-modal" class="fixed inset-0 bg-black/20 hidden items-center justify-center p-6 z-50 backdrop-blur-sm">
+        <div class="bg-white p-6 rounded-3xl max-w-sm w-full shadow-2xl space-y-4">
+            <h3 id="user-name-display" class="text-xl font-bold">사용자 이름</h3>
+            <button onclick="toggleLike()" id="like-btn" class="w-full bg-slate-100 py-3 rounded-xl">좋아요</button>
+            <div id="diet-log-section" class="hidden border-t pt-4">
+                <h4 class="font-bold text-sm text-slate-500 mb-2">최근 식단 기록</h4>
+                <div class="bg-orange-50 p-3 rounded-xl text-sm">🥗 샐러드 (300kcal) - 점심</div>
+            </div>
+            <div id="locked-log-section" class="border-t pt-4 text-center text-slate-400 text-sm">
+                Lv.30 또는 단백질 바 필요
+            </div>
+            <button onclick="closeUserDetail()" class="w-full bg-slate-100 py-3 rounded-xl">닫기</button>
+        </div>
+    </div>
+
+    <div id="edit-name-modal" class="fixed inset-0 bg-black/20 hidden items-center justify-center p-6 z-50 backdrop-blur-sm">
+        <div class="bg-white p-6 rounded-3xl max-w-sm w-full shadow-2xl space-y-4">
+            <h3 class="font-bold text-lg">방 이름 변경</h3>
+            <input id="new-name-input" type="text" class="w-full p-3 border border-slate-200 rounded-xl" placeholder="새로운 이름">
+            <div class="flex gap-2">
+                <button onclick="submitNewName()" class="flex-1 bg-primary text-white py-2 rounded-xl">변경</button>
+                <button onclick="closeEditNameModal()" class="flex-1 bg-slate-100 py-2 rounded-xl">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let currentLevel = 1;
+        let totalPoints = 0;
+        let points = 100;
+        let hasProteinBar = false;
+        let roomName = "나의 작은 공간";
+        let lastNickChangeDate = null;
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function updateUI() {
+            document.getElementById('level-display').innerText = `${roomName} (Lv. ${currentLevel})`;
+            const progress = (totalPoints % 3) / 3 * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            if (currentLevel >= 10) {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('unlock-screen').classList.remove('hidden');
+            }
+        }
+
+        function logWorkout() {
+            const scan = document.getElementById('scan-view');
+            const result = document.getElementById('result-view');
+            scan.classList.remove('hidden'); 
+            result.classList.add('hidden');
+            setTimeout(() => { scan.classList.add('hidden'); result.classList.remove('hidden'); }, 2000);
+        }
+
+        function completeWorkout() {
+            totalPoints++;
+            currentLevel = Math.floor(totalPoints / 3) + 1;
+            updateUI();
+            switchTab('tab-home');
+        }
+
+        function openEditNameModal() {
+            document.getElementById('edit-name-modal').classList.remove('hidden');
+            document.getElementById('edit-name-modal').classList.add('flex');
+        }
+
+        function closeEditNameModal() {
+            document.getElementById('edit-name-modal').classList.add('hidden');
+        }
+
+        function submitNewName() {
+            const now = Date.now();
+            const threeDays = 3 * 24 * 60 * 60 * 1000;
+            if (lastNickChangeDate && (now - lastNickChangeDate < threeDays)) {
+                return; // 3일 제한
+            }
+            const input = document.getElementById('new-name-input');
+            if (input.value.trim()) {
+                roomName = input.value.trim();
+                lastNickChangeDate = now;
+                updateUI();
+                closeEditNameModal();
+            }
+        }
+
+        function showGuiltModal() {
+            document.getElementById('guilt-modal').classList.remove('hidden');
+            document.getElementById('guilt-modal').classList.add('flex');
+        }
+
+        function hideGuiltModal() {
+            document.getElementById('guilt-modal').classList.add('hidden');
+        }
+
+        function openUserProfile(name, levelStr) {
+            document.getElementById('user-name-display').innerText = name + " " + levelStr;
+            const level = parseInt(levelStr.split(' ')[1]);
+            if (currentLevel >= 30 || hasProteinBar) {
+                document.getElementById('diet-log-section').classList.remove('hidden');
+                document.getElementById('locked-log-section').classList.add('hidden');
+            } else {
+                document.getElementById('diet-log-section').classList.add('hidden');
+                document.getElementById('locked-log-section').classList.remove('hidden');
+            }
+            document.getElementById('user-detail-modal').classList.remove('hidden');
+            document.getElementById('user-detail-modal').classList.add('flex');
+        }
+
+        function closeUserDetail() {
+            document.getElementById('user-detail-modal').classList.add('hidden');
+        }
+
+        function toggleLike() {
+            document.getElementById('like-btn').classList.toggle('bg-rose-100');
+        }
+
+        function generateAIFace() {
+            document.getElementById('avatar-img').src = "https://placehold.co/200x200/accent/white?text=AI+변환완료";
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleShop() {
+            // Placeholder logic
+        }
+    </script>
+</body>
+</html>
